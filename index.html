@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#070b14">
+<title>J.A.R.V.I.S. Mobile Turnos</title>
+<style>
+  :root {
+    --bg: #070b14;
+    --panel: #0e1626;
+    --panel-2: #152036;
+    --border: rgba(255, 255, 255, 0.1);
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --indigo: #818cf8;
+    --emerald: #34d399;
+    --amber: #fbbf24;
+    --rose: #fb7185;
+    --radius: 16px;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: radial-gradient(circle at 20% 0%, rgba(34, 211, 238, 0.14), transparent 46%),
+                radial-gradient(circle at 85% 6%, rgba(129, 140, 248, 0.14), transparent 46%),
+                var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding-bottom: 84px;
+    line-height: 1.45;
+  }
+
+  .app-wrap {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 14px 14px 28px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .top-header {
+    background: rgba(14, 22, 38, 0.92);
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 12px 14px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 10px;
+    z-index: 25;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .brand-icon {
+    width: 38px;
+    height: 38px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--cyan), var(--indigo));
+    color: #04101c;
+    font-weight: 800;
+    font-size: 0.92rem;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+  }
+
+  .brand h1 {
+    font-size: 1.05rem;
+    font-weight: 700;
+  }
+
+  .brand span {
+    font-size: 0.74rem;
+    color: var(--muted);
+    display: block;
+  }
+
+  .rate-chip {
+    background: var(--panel-2);
+    border: 1px solid rgba(34, 211, 238, 0.35);
+    color: #67e8f9;
+    padding: 7px 11px;
+    border-radius: 999px;
+    font-size: 0.82rem;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+  }
+
+  .view {
+    display: none;
+    flex-direction: column;
+    gap: 14px;
+  }
+
+  .view.active {
+    display: flex;
+  }
+
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .hero-box {
+    text-align: center;
+    padding: 20px 14px;
+    gap: 10px;
+  }
+
+  .status-pill {
+    align-self: center;
+    font-size: 0.75rem;
+    font-weight: 700;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: rgba(148, 163, 184, 0.14);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .status-pill.live {
+    background: rgba(52, 211, 153, 0.16);
+    color: var(--emerald);
+    border-color: rgba(52, 211, 153, 0.38);
+  }
+
+  .timer-display {
+    font-size: clamp(2.4rem, 11vw, 3.4rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    color: var(--muted);
+    line-height: 1.1;
+  }
+
+  .timer-display.live {
+    color: var(--emerald);
+  }
+
+  .live-earned {
+    font-size: 1.25rem;
+    font-weight: 800;
+    color: var(--cyan);
+  }
+
+  .live-sub {
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  label {
+    font-size: 0.74rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  input, select {
+    width: 100%;
+    min-height: 46px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 1rem;
+    outline: none;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--cyan);
+  }
+
+  .big-action-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  button {
+    min-height: 48px;
+    cursor: pointer;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    padding: 11px 14px;
+    border-radius: 12px;
+    font-size: 0.92rem;
+    font-weight: 700;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    transition: transform 0.1s ease, background 0.14s ease, filter 0.14s ease;
+  }
+
+  button:active {
+    transform: scale(0.97);
+  }
+
+  button.btn-start {
+    background: linear-gradient(135deg, var(--emerald), var(--cyan));
+    color: #041218;
+    border: none;
+  }
+
+  button.btn-stop {
+    background: linear-gradient(135deg, var(--amber), var(--rose));
+    color: #18080e;
+    border: none;
+  }
+
+  button.btn-primary {
+    background: linear-gradient(135deg, var(--cyan), var(--indigo));
+    color: #05101c;
+    border: none;
+  }
+
+  button.btn-danger {
+    background: rgba(251, 113, 133, 0.14);
+    border-color: rgba(251, 113, 133, 0.35);
+    color: #fda4af;
+    min-height: 38px;
+    padding: 6px 10px;
+    font-size: 0.8rem;
+  }
+
+  .mini-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .mini-stat {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .mini-stat span {
+    font-size: 0.72rem;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 700;
+  }
+
+  .mini-stat strong {
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+
+  .shift-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .shift-item {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .shift-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .shift-amount {
+    font-size: 1.05rem;
+    font-weight: 800;
+    color: var(--emerald);
+  }
+
+  .shift-meta {
+    font-size: 0.8rem;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .shift-bottom {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+
+  .empty-box {
+    text-align: center;
+    padding: 26px 12px;
+    color: var(--muted);
+    border: 1px dashed var(--border);
+    border-radius: 14px;
+    font-size: 0.88rem;
+  }
+
+  .bottom-nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: rgba(10, 16, 29, 0.95);
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    padding: 6px 10px calc(6px + env(safe-area-inset-bottom));
+    gap: 6px;
+    z-index: 30;
+  }
+
+  .nav-btn {
+    min-height: 44px;
+    border-radius: 12px;
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    font-size: 0.82rem;
+    font-weight: 700;
+    padding: 6px 8px;
+  }
+
+  .nav-btn.active {
+    background: var(--panel-2);
+    color: var(--cyan);
+    border: 1px solid rgba(34, 211, 238, 0.3);
+  }
+
+  .toast {
+    position: fixed;
+    bottom: 76px;
+    left: 50%;
+    transform: translate(-50%, 10px);
+    background: #1e293b;
+    color: #f8fafc;
+    border: 1px solid rgba(34, 211, 238, 0.45);
+    padding: 10px 16px;
+    border-radius: 999px;
+    font-size: 0.84rem;
+    font-weight: 700;
+    opacity: 0;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    pointer-events: none;
+    z-index: 50;
+    white-space: nowrap;
+  }
+
+  .toast.show {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+</style>
+</head>
+<body>
+
+<div class="app-wrap">
+  <header class="top-header">
+    <div class="brand">
+      <div class="brand-icon">JM</div>
+      <div>
+        <h1>J.A.R.V.I.S. Mobile</h1>
+        <span>Turnos y tarifa en celular</span>
+      </div>
+    </div>
+    <button type="button" class="rate-chip" id="chipRate" onclick="switchTab('ajustes')">$0/h</button>
+  </header>
+
+  <section id="view-turno" class="view active">
+    <div class="card hero-box">
+      <span class="status-pill" id="liveBadge">Listo para iniciar</span>
+      <div class="timer-display" id="liveClock">00:00:00</div>
+      <div class="live-earned" id="liveEarned">$0,00</div>
+      <div class="live-sub" id="liveStartSub">Sin turno activo</div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label for="autoNote">Nota rápida del turno</label>
+        <input type="text" id="autoNote" placeholder="Ej: Turno mañana, reparto, extra...">
+      </div>
+      <div class="big-action-grid">
+        <button type="button" class="btn-start" id="btnStart">Iniciar turno</button>
+        <button type="button" class="btn-stop" id="btnStop">Finalizar turno</button>
+      </div>
+    </div>
+
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <span>Horas acumuladas</span>
+        <strong id="homeHours">0.00 h</strong>
+      </div>
+      <div class="mini-stat">
+        <span>Total acumulado</span>
+        <strong id="homeEarned">$0,00</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <strong style="font-size: 0.95rem;">Carga manual rápida</strong>
+      <form id="manualForm" style="display: flex; flex-direction: column; gap: 10px;">
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="field">
+            <label for="manDate">Fecha</label>
+            <input type="date" id="manDate" required>
+          </div>
+          <div class="field">
+            <label for="manBreak">Descanso (min)</label>
+            <input type="number" id="manBreak" min="0" max="600" step="1" value="0">
+          </div>
+        </div>
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+          <div class="field">
+            <label for="manStart">Inicio</label>
+            <input type="time" id="manStart" required>
+          </div>
+          <div class="field">
+            <label for="manEnd">Fin</label>
+            <input type="time" id="manEnd" required>
+          </div>
+        </div>
+        <div class="field">
+          <label for="manNote">Nota</label>
+          <input type="text" id="manNote" placeholder="Detalle del turno">
+        </div>
+        <button type="submit" class="btn-primary">Guardar turno manual</button>
+      </form>
+    </div>
+  </section>
+
+  <section id="view-historial" class="view">
+    <div class="mini-stats">
+      <div class="mini-stat">
+        <span>Turnos</span>
+        <strong id="histCount">0</strong>
+      </div>
+      <div class="mini-stat">
+        <span>Total filtrado</span>
+        <strong id="histTotal">$0,00</strong>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label for="searchInput">Buscar</label>
+        <input type="search" id="searchInput" placeholder="Buscar por nota o modo...">
+      </div>
+      <div class="field">
+        <label for="periodSelect">Período</label>
+        <select id="periodSelect">
+          <option value="all">Todos</option>
+          <option value="today">Hoy</option>
+          <option value="week">Últimos 7 días</option>
+          <option value="month">Este mes</option>
+        </select>
+      </div>
+      <div class="big-action-grid">
+        <button type="button" id="btnCsv">Exportar CSV</button>
+        <button type="button" class="btn-danger" id="btnClearHistory">Borrar historial</button>
+      </div>
+    </div>
+
+    <div id="shiftList" class="shift-list"></div>
+  </section>
+
+  <section id="view-ajustes" class="view">
+    <div class="card">
+      <strong style="font-size: 0.95rem;">Tarifa y preferencias</strong>
+      <form id="cfgForm" style="display: flex; flex-direction: column; gap: 12px;">
+        <div class="field">
+          <label for="rateInput">Valor por hora</label>
+          <input type="number" id="rateInput" min="0" step="0.01" required>
+        </div>
+        <div class="field">
+          <label for="currencySelect">Moneda</label>
+          <select id="currencySelect">
+            <option value="ARS|$">ARS ($)</option>
+            <option value="USD|US$">USD (US$)</option>
+            <option value="EUR|€">EUR (€)</option>
+            <option value="MXN|$">MXN ($)</option>
+            <option value="CLP|$">CLP ($)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="breakDefault">Descanso predeterminado (minutos)</label>
+          <input type="number" id="breakDefault" min="0" max="600" step="1" value="0">
+        </div>
+        <button type="submit" class="btn-primary">Guardar tarifa</button>
+      </form>
+    </div>
+
+    <div class="card">
+      <strong style="font-size: 0.95rem;">Respaldo JSON</strong>
+      <div class="big-action-grid">
+        <button type="button" id="btnExportJson">Exportar JSON</button>
+        <label class="nav-btn" for="importJsonInput" style="display:flex;align-items:center;justify-content:center;background:var(--panel-2);border:1px solid var(--border);color:var(--text);">Importar JSON</label>
+        <input type="file" id="importJsonInput" accept="application/json" style="display:none">
+      </div>
+    </div>
+  </section>
+</div>
+
+<nav class="bottom-nav">
+  <button type="button" class="nav-btn active" data-tab="turno" onclick="switchTab('turno')">Turno</button>
+  <button type="button" class="nav-btn" data-tab="historial" onclick="switchTab('historial')">Historial</button>
+  <button type="button" class="nav-btn" data-tab="ajustes" onclick="switchTab('ajustes')">Tarifa</button>
+</nav>
+
+<div id="toast" class="toast"></div>
+
+<script>
+  const K_CFG = "jmt_cfg_v1";
+  const K_SHIFTS = "jmt_shifts_v1";
+  const K_RUN = "jmt_run_v1";
+
+  let cfg = loadCfg();
+  let shifts = loadShifts();
+  let running = loadRun();
+
+  function toast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(() => el.classList.remove("show"), 2000);
+  }
+
+  function todayISO() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+  }
+
+  function loadCfg() {
+    try {
+      const r = localStorage.getItem(K_CFG);
+      if (!r) return { rate: 5000, code: "ARS", sym: "$", defBreak: 0 };
+      const p = JSON.parse(r);
+      return {
+        rate: Number(p.rate) >= 0 ? Number(p.rate) : 5000,
+        code: p.code || "ARS",
+        sym: p.sym || "$",
+        defBreak: Number(p.defBreak) >= 0 ? Number(p.defBreak) : 0
+      };
+    } catch {
+      return { rate: 5000, code: "ARS", sym: "$", defBreak: 0 };
+    }
+  }
+
+  function loadShifts() {
+    try {
+      const r = localStorage.getItem(K_SHIFTS);
+      if (!r) return [];
+      const p = JSON.parse(r);
+      return Array.isArray(p) ? p : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function loadRun() {
+    try {
+      const r = localStorage.getItem(K_RUN);
+      if (!r) return null;
+      const p = JSON.parse(r);
+      return p && p.startMs ? p : null;
+    } catch {
+      return null;
+    }
+  }
+
+  function persist() {
+    try {
+      localStorage.setItem(K_CFG, JSON.stringify(cfg));
+      localStorage.setItem(K_SHIFTS, JSON.stringify(shifts));
+      if (running) localStorage.setItem(K_RUN, JSON.stringify(running));
+      else localStorage.removeItem(K_RUN);
+    } catch {
+      toast("Sin espacio en navegador");
+    }
+  }
+
+  function money(v) {
+    const n = Number(v) || 0;
+    return `${cfg.sym}${n.toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  }
+
+  function shortRate() {
+    const n = Number(cfg.rate) || 0;
+    return `${cfg.sym}${n.toLocaleString("es-AR", { maximumFractionDigits: 2 })}/h`;
+  }
+
+  function hms(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const hh = String(Math.floor(s / 3600)).padStart(2, "0");
+    const mm = String(Math.floor((s % 3600) / 60)).padStart(2, "0");
+    const ss = String(s % 60).padStart(2, "0");
+    return `${hh}:${mm}:${ss}`;
+  }
+
+  function dt(ms) {
+    const d = new Date(ms);
+    if (Number.isNaN(d.getTime())) return "-";
+    return d.toLocaleString("es-AR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
+  }
+
+  function esc(str) {
+    return String(str || "")
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  window.switchTab = function(tabName) {
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
+    const targetView = document.getElementById(`view-${tabName}`);
+    const targetBtn = document.querySelector(`.nav-btn[data-tab="${tabName}"]`);
+    if (targetView) targetView.classList.add("active");
+    if (targetBtn) targetBtn.classList.add("active");
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
+  function getFiltered() {
+    const q = document.getElementById("searchInput").value.trim().toLowerCase();
+    const period = document.getElementById("periodSelect").value;
+    const now = new Date();
+    const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+    const weekAgo = now.getTime() - 7 * 24 * 60 * 60 * 1000;
+    const startMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+
+    return shifts.filter(it => {
+      const t = Number(it.startMs) || 0;
+      if (period === "today" && t < startToday) return false;
+      if (period === "week" && t < weekAgo) return false;
+      if (period === "month" && t < startMonth) return false;
+      if (!q) return true;
+      return `${it.note || ""} ${it.mode || ""}`.toLowerCase().includes(q);
+    });
+  }
+
+  function tickClock() {
+    const clock = document.getElementById("liveClock");
+    const earnedEl = document.getElementById("liveEarned");
+    const subEl = document.getElementById("liveStartSub");
+    const badge = document.getElementById("liveBadge");
+
+    if (!running) {
+      clock.textContent = "00:00:00";
+      clock.classList.remove("live");
+      badge.textContent = "Listo para iniciar";
+      badge.classList.remove("live");
+      earnedEl.textContent = money(0);
+      subEl.textContent = "Sin turno activo";
+      return;
+    }
+
+    const sec = Math.max(0, (Date.now() - running.startMs) / 1000 - (Number(running.breakMin) || 0) * 60);
+    const hours = sec / 3600;
+    const earned = hours * (Number(running.rate) || cfg.rate);
+
+    clock.textContent = hms(sec);
+    clock.classList.add("live");
+    badge.textContent = "Turno en curso";
+    badge.classList.add("live");
+    earnedEl.textContent = money(earned);
+    subEl.textContent = `Inicio: ${dt(running.startMs)}`;
+  }
+
+  function render() {
+    document.getElementById("chipRate").textContent = shortRate();
+    document.getElementById("rateInput").value = cfg.rate;
+    document.getElementById("currencySelect").value = `${cfg.code}|${cfg.sym}`;
+    document.getElementById("breakDefault").value = cfg.defBreak;
+
+    const allH = shifts.reduce((a, b) => a + (Number(b.hours) || 0), 0);
+    const allE = shifts.reduce((a, b) => a + (Number(b.earned) || 0), 0);
+    document.getElementById("homeHours").textContent = `${allH.toFixed(2)} h`;
+    document.getElementById("homeEarned").textContent = money(allE);
+
+    const list = getFiltered();
+    const fE = list.reduce((a, b) => a + (Number(b.earned) || 0), 0);
+    document.getElementById("histCount").textContent = String(list.length);
+    document.getElementById("histTotal").textContent = money(fE);
+
+    const container = document.getElementById("shiftList");
+    if (list.length === 0) {
+      container.innerHTML = `<div class="empty-box">No hay turnos en este filtro.</div>`;
+    } else {
+      container.innerHTML = list.map(it => `
+        <article class="shift-item">
+          <div class="shift-top">
+            <strong>${esc(it.note || (it.mode === "Manual" ? "Turno manual" : "Turno automático"))}</strong>
+            <span class="shift-amount">${money(it.earned)}</span>
+          </div>
+          <div class="shift-meta">
+            <span>${esc(it.mode || "Auto")}</span>
+            <span>${(Number(it.hours) || 0).toFixed(2)} h</span>
+            <span>${dt(it.startMs)} → ${dt(it.endMs)}</span>
+          </div>
+          <div class="shift-bottom">
+            <span style="color:var(--muted)">Tarifa: ${money(it.rate)}/h</span>
+            <button type="button" class="btn-danger" onclick="delItem('${esc(it.id)}')">Borrar</button>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    tickClock();
+  }
+
+  document.getElementById("btnStart").addEventListener("click", () => {
+    if (running) {
+      toast("Ya hay un turno activo");
+      return;
+    }
+    running = {
+      startMs: Date.now(),
+      rate: cfg.rate,
+      breakMin: cfg.defBreak,
+      note: document.getElementById("autoNote").value.trim()
+    };
+    persist();
+    render();
+    toast("Turno iniciado");
+  });
+
+  document.getElementById("btnStop").addEventListener("click", () => {
+    if (!running) {
+      toast("No hay turno activo");
+      return;
+    }
+    const endMs = Date.now();
+    const min = Math.max(0, (endMs - running.startMs) / 60000 - (Number(running.breakMin) || 0));
+    const hours = min / 60;
+    const rateUsed = cfg.rate;
+    const earned = hours * rateUsed;
+    const note = document.getElementById("autoNote").value.trim() || running.note || "";
+
+    shifts.unshift({
+      id: "jm-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      mode: "Auto",
+      startMs: running.startMs,
+      endMs,
+      breakMin: Number(running.breakMin) || 0,
+      hours,
+      rate: rateUsed,
+      earned,
+      note
+    });
+
+    running = null;
+    document.getElementById("autoNote").value = "";
+    persist();
+    render();
+    toast("Turno guardado");
+  });
+
+  document.getElementById("manualForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const dStr = document.getElementById("manDate").value;
+    const sStr = document.getElementById("manStart").value;
+    const eStr = document.getElementById("manEnd").value;
+    if (!dStr || !sStr || !eStr) return;
+
+    const [y, m, d] = dStr.split("-").map(Number);
+    const [sh, sm] = sStr.split(":").map(Number);
+    const [eh, em] = eStr.split(":").map(Number);
+
+    const sDt = new Date(y, m - 1, d, sh, sm, 0, 0);
+    let eDt = new Date(y, m - 1, d, eh, em, 0, 0);
+    if (eDt.getTime() < sDt.getTime()) {
+      eDt = new Date(eDt.getTime() + 24 * 60 * 60 * 1000);
+    }
+
+    const brk = parseInt(document.getElementById("manBreak").value, 10);
+    const fBrk = Number.isNaN(brk) || brk < 0 ? 0 : brk;
+    const hours = Math.max(0, (eDt.getTime() - sDt.getTime()) / 60000 - fBrk) / 60;
+    const earned = hours * cfg.rate;
+    const note = document.getElementById("manNote").value.trim();
+
+    shifts.unshift({
+      id: "jm-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+      mode: "Manual",
+      startMs: sDt.getTime(),
+      endMs: eDt.getTime(),
+      breakMin: fBrk,
+      hours,
+      rate: cfg.rate,
+      earned,
+      note
+    });
+
+    document.getElementById("manNote").value = "";
+    persist();
+    render();
+    toast("Turno manual agregado");
+  });
+
+  document.getElementById("cfgForm").addEventListener("submit", e => {
+    e.preventDefault();
+    const rVal = parseFloat(document.getElementById("rateInput").value);
+    const [code, sym] = document.getElementById("currencySelect").value.split("|");
+    const bVal = parseInt(document.getElementById("breakDefault").value, 10);
+    if (Number.isNaN(rVal) || rVal < 0) return;
+
+    cfg = {
+      rate: rVal,
+      code: code || "ARS",
+      sym: sym || "$",
+      defBreak: Number.isNaN(bVal) || bVal < 0 ? 0 : bVal
+    };
+    document.getElementById("manBreak").value = cfg.defBreak;
+    persist();
+    render();
+    toast("Tarifa guardada");
+  });
+
+  window.delItem = function(id) {
+    shifts = shifts.filter(x => x.id !== id);
+    persist();
+    render();
+    toast("Eliminado");
+  };
+
+  document.getElementById("btnClearHistory").addEventListener("click", () => {
+    shifts = [];
+    persist();
+    render();
+    toast("Historial borrado");
+  });
+
+  document.getElementById("btnCsv").addEventListener("click", () => {
+    const rows = [
+      ["Modo", "Inicio", "Fin", "Descanso_Min", "Horas", "Moneda", "Tarifa", "Monto", "Nota"],
+      ...shifts.map(x => [
+        x.mode || "Auto",
+        dt(x.startMs),
+        dt(x.endMs),
+        Number(x.breakMin) || 0,
+        (Number(x.hours) || 0).toFixed(2),
+        cfg.code,
+        Number(x.rate) || 0,
+        (Number(x.earned) || 0).toFixed(2),
+        `"${String(x.note || "").replace(/"/g, '""')}"`
+      ])
+    ];
+    const blob = new Blob([rows.map(r => r.join(",")).join("
+")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "jarvis-mobile-turnos.csv";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast("CSV descargado");
+  });
+
+  document.getElementById("btnExportJson").addEventListener("click", () => {
+    const blob = new Blob([JSON.stringify({ cfg, shifts, running }, null, 2)], { type: "application/json" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "jarvis-mobile-respaldo.json";
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+    toast("JSON descargado");
+  });
+
+  document.getElementById("importJsonInput").addEventListener("change", e => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        const p = JSON.parse(reader.result);
+        if (p.cfg) cfg = { ...cfg, ...p.cfg };
+        if (Array.isArray(p.shifts)) shifts = p.shifts;
+        if ("running" in p) running = p.running;
+        persist();
+        render();
+        toast("Respaldo importado");
+      } catch {
+        toast("JSON inválido");
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = "";
+  });
+
+  document.getElementById("searchInput").addEventListener("input", render);
+  document.getElementById("periodSelect").addEventListener("change", render);
+
+  document.getElementById("manDate").value = todayISO();
+  document.getElementById("manBreak").value = cfg.defBreak;
+
+  render();
+  setInterval(tickClock, 1000);
+</script>
+</body>
+</html>
